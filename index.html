@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimized Image</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .image-wrapper {
+      position: relative;
+      max-width: 1080px;
+      width: 100%;
+      overflow: hidden;
+      background: #e0e0e0;
+    }
+
+    /* Aspect-ratio placeholder to prevent layout shift */
+    .image-wrapper::before {
+      content: "";
+      display: block;
+      padding-top: 128.148%; /* 1384 / 1080 */
+    }
+
+    /* LQIP blur-up placeholder */
+    .image-placeholder {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(20px);
+      transform: scale(1.1); /* hide blur edges */
+      transition: opacity 0.4s ease-out;
+      z-index: 1;
+    }
+
+    .image-placeholder.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Main image */
+    .image-main {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.4s ease-in;
+    }
+
+    .image-main.loaded {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="image-wrapper">
+    <!-- Inline LQIP placeholder (365 bytes, loads instantly) -->
+    <img
+      class="image-placeholder"
+      src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHiMeGSgjISMtKygwPGRBPDc3PHtYXUlkkYCZlo+AjIqgtObDoKrarYqMyP/L2u71////m8H////6/+b9//j/2wBDASstLTw1PHZBQXb4pYyl+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj4+Pj/wAARCAAZABQDASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAAAAECBAX/xAAkEAACAQMDAwUAAAAAAAAAAAABAgADEZEEEiEUQWETMVJigf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDX1lVvZFt5vLLqavdFzMKaobbswH7LHUoRxUEDZ1j/AAXMTl+spPNQ38RA7pUX4UYjb9RgS5kd4AKtuVGIkxA//9k="
+      alt=""
+      aria-hidden="true"
+      width="20"
+      height="26"
+    />
+
+    <!-- Optimized responsive image with WebP + JPEG fallback -->
+    <picture>
+      <source
+        type="image/webp"
+        srcset="
+          images/photo-320w.webp   320w,
+          images/photo-640w.webp   640w,
+          images/photo-1080w.webp 1080w
+        "
+        sizes="(max-width: 640px) 100vw, (max-width: 1080px) 100vw, 1080px"
+      />
+      <img
+        class="image-main"
+        src="images/photo-640w.jpg"
+        srcset="
+          images/photo-320w.jpg   320w,
+          images/photo-640w.jpg   640w,
+          images/photo-1080w.jpg 1080w
+        "
+        sizes="(max-width: 640px) 100vw, (max-width: 1080px) 100vw, 1080px"
+        alt="Photo"
+        loading="lazy"
+        decoding="async"
+        fetchpriority="high"
+        width="1080"
+        height="1384"
+      />
+    </picture>
+  </div>
+
+  <script>
+    // Blur-up transition: fade in main image and hide placeholder once loaded
+    document.addEventListener("DOMContentLoaded", function () {
+      var mainImg = document.querySelector(".image-main");
+      var placeholder = document.querySelector(".image-placeholder");
+
+      function reveal() {
+        mainImg.classList.add("loaded");
+        placeholder.classList.add("hidden");
+      }
+
+      if (mainImg.complete && mainImg.naturalWidth > 0) {
+        reveal();
+      } else {
+        mainImg.addEventListener("load", reveal);
+      }
+    });
+  </script>
+</body>
+</html>
