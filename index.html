@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Viewer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #f0f0f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .image-container {
+      max-width: 90vw;
+      max-height: 90vh;
+      text-align: center;
+    }
+
+    .image-container img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .image-container img.hidden {
+      display: none;
+    }
+
+    .error-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 400px;
+      height: 300px;
+      background-color: #fff;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      color: #888;
+      gap: 12px;
+    }
+
+    .error-placeholder.visible {
+      display: flex;
+    }
+
+    .error-placeholder svg {
+      width: 64px;
+      height: 64px;
+      fill: #ccc;
+    }
+
+    .error-placeholder p {
+      font-size: 16px;
+    }
+
+    .error-placeholder .retry-btn {
+      margin-top: 8px;
+      padding: 8px 20px;
+      font-size: 14px;
+      color: #fff;
+      background-color: #555;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .error-placeholder .retry-btn:hover {
+      background-color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="image-container">
+    <img
+      id="main-image"
+      src="20171117030429.jpg"
+      alt="Loaded image"
+      onload="handleImageLoad()"
+      onerror="handleImageError()"
+    >
+    <div id="error-placeholder" class="error-placeholder">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="#ccc" stroke-width="2"/>
+      </svg>
+      <p>Image failed to load</p>
+      <button class="retry-btn" onclick="retryLoad()">Retry</button>
+    </div>
+  </div>
+
+  <script>
+    function handleImageLoad() {
+      document.getElementById("main-image").classList.remove("hidden");
+      document.getElementById("error-placeholder").classList.remove("visible");
+    }
+
+    function handleImageError() {
+      document.getElementById("main-image").classList.add("hidden");
+      document.getElementById("error-placeholder").classList.add("visible");
+    }
+
+    function retryLoad() {
+      var img = document.getElementById("main-image");
+      var placeholder = document.getElementById("error-placeholder");
+      placeholder.classList.remove("visible");
+      // Append a cache-busting query parameter to force a fresh request
+      var baseSrc = img.src.split("?")[0];
+      img.src = baseSrc + "?t=" + Date.now();
+    }
+  </script>
+</body>
+</html>
